@@ -1,0 +1,224 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
+ */
+package gamefinalproject;
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+/**
+ *
+ * @author mamon2027
+ */
+public class GameFinalProject {
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        boolean playAgain = true;
+        int codeLength = 4;
+
+        System.out.println("WELCOME TO MASTERMIND!");
+        System.out.println("\nRules:");
+        System.out.println("- Crack the 4-digit code of UNIQUE digits (0-9).");
+        System.out.println("- EXACT: CORRECT digit in the CORRECT position.");
+        System.out.println("- PARTIAL: CORRECT digit in the WRONG position.\n");
+
+        //Ask if the player wants to proceed before starting the game loop
+        int startChoice = getValidInt(scanner, "Would you like to proceed? (1 = Yes, 2 = No): ", 1, 2);
+        if (startChoice == 2) {
+            playAgain = false;
+        } else {
+            System.out.println();
+        }
+
+        while (playAgain) {
+            SecretCode secret = new SecretCode(codeLength);
+            ArrayList<GuessRecord> history = new ArrayList<GuessRecord>();
+            boolean cracked = false;
+            int turn = 1;
+
+            System.out.println("The secret code is ready. You have infinite attempts.\n");
+
+            //Loop to keep guesses unlimited until the right code is guessed
+            while (!cracked) {
+                String guess = getValidGuess(scanner, codeLength, turn);
+
+                int exact = secret.countExactMatches(guess);
+                int partial = secret.countPartialMatches(guess);
+
+                GuessRecord currentTurn = new GuessRecord(turn, guess, exact, partial);
+                history.add(currentTurn);
+
+                // Print only the latest guess result
+                System.out.println(currentTurn.getFormattedRow());
+
+                if (exact == codeLength) {
+                    System.out.printf("You win! You cracked the code %s in %d turns!\n", secret.revealCode(), history.size());
+                    cracked = true;
+                } else {
+                    turn++;
+                }
+            }
+
+            //EndGame menu
+            int choice = getValidInt(scanner, "\n(1 = Play Again, 2 = Quit): ", 1, 2);
+            switch (choice) {
+                case 1:
+                    playAgain = true;
+                    System.out.println();
+                    break;
+                case 2:
+                    playAgain = false;
+                    break;
+            }
+        }
+
+        System.out.println("\nThanks for playing!");
+        scanner.close();
+    }
+
+    //Gets an integer in a min-max range without crashing
+    public static int getValidInt(Scanner scanner, String prompt, int min, int max) {
+        int input = 0;
+        boolean valid = false;
+
+        while (!valid) {
+            System.out.print(prompt);
+            if (scanner.hasNextInt()) {
+                input = scanner.nextInt();
+                scanner.nextLine();
+                if (input >= min && input <= max) {
+                    valid = true;
+                } else {
+                    System.out.printf("Invalid input. Enter a number between %d and %d.\n", min, max);
+                }
+            } else {
+                System.out.println("Invalid input. Enter a number, not letters or symbols.");
+                scanner.nextLine();
+            }
+        }
+        return input;
+    }
+
+    //Code to make sure its 4 valid numbers, and no repeats
+    public static String getValidGuess(Scanner scanner, int requiredLength, int turn) {
+        String digits = "0123456789";
+
+        while (true) {
+            System.out.printf("Turn %d - Enter a %d-digit guess (unique digits): ", turn, requiredLength);
+            String guess = scanner.nextLine().trim();
+
+            if (guess.length() != requiredLength) {
+                System.out.printf("Invalid input. Guess must be %d digits long.\n", requiredLength);
+            } else {
+                boolean allDigits = true;
+                boolean hasDuplicates = false;
+
+                for (int i = 0; i < guess.length(); i++) {
+                    String currentChar = guess.substring(i, i + 1);
+
+                    //Check if currentChar is found inside "0123456789"
+                    if (digits.indexOf(currentChar) == -1) {
+                        allDigits = false;
+                    }
+
+                    //Checks for repeat characters
+                    if (guess.indexOf(currentChar) != i) {
+                        hasDuplicates = true;
+                    }
+                }
+
+                if (!allDigits) {
+                    System.out.println("Invalid input. Numbers only. Do not include letters or spaces.");
+                } else if (hasDuplicates) {
+                    System.out.println("Invalid input. All digits in your guess must be unique (no repeats).");
+                } else {
+                    return guess;
+                }
+            }
+        }
+    }
+}
+
+//Generating the code and checking it
+class SecretCode {
+    private ArrayList<Integer> code;
+    private int length;
+
+    public SecretCode(int length) {
+        this.length = length;
+        this.code = new ArrayList<Integer>();
+        generateUniqueCode();
+    }
+
+    // Generates the Random Digits
+    private void generateUniqueCode() {
+        while (code.size() < length) {
+            int randomDigit = (int)(Math.random() * 10);
+            if (!code.contains(randomDigit)) {
+                code.add(randomDigit);
+            }
+        }
+    }
+
+    //Checks the exact digits
+    public int countExactMatches(String guessStr) {
+        int exact = 0;
+        for (int i = 0; i < length; i++) {
+            String singleLetter = guessStr.substring(i, i + 1);
+            int guessedDigit = Integer.parseInt(singleLetter);
+            
+            if (guessedDigit == code.get(i)) {
+                exact++;
+            }
+        }
+        return exact;
+    }
+
+    //Checks the partial match digits
+    public int countPartialMatches(String guessStr) {
+        int partial = 0;
+        for (int i = 0; i < length; i++) {
+            String singleLetter = guessStr.substring(i, i + 1);
+            int guessedDigit = Integer.parseInt(singleLetter);
+            
+            if (guessedDigit != code.get(i) && code.contains(guessedDigit)) {
+                partial++;
+            }
+        }
+        return partial;
+    }
+
+    //The string reveal of the code
+    public String revealCode() {
+        String result = "";
+        for (int i = 0; i < code.size(); i++) {
+            result = result + code.get(i);
+        }
+        return result;
+    }
+}
+
+//Formats the turns to keep track
+class GuessRecord {
+    private int turnNumber;
+    private String guess;
+    private int exactMatches;
+    private int partialMatches;
+
+    public GuessRecord(int turnNumber, String guess, int exactMatches, int partialMatches) {
+        this.turnNumber = turnNumber;
+        this.guess = guess;
+        this.exactMatches = exactMatches;
+        this.partialMatches = partialMatches;
+    }
+
+    public String getFormattedRow() {
+        return String.format("| Turn %-2d | Guess: %-6s | Exact: %d | Partial: %d |", 
+                             turnNumber, guess, exactMatches, partialMatches);
+    }
+}
