@@ -1,0 +1,92 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
+ */
+package classrelationshipsandinterfaces;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+interface Priority {
+    void setPriority(int priority);
+    int getPriority();
+}
+
+interface Complexity {
+    void setComplexity(int complexity);
+    int getComplexity();
+}
+
+class Task implements Priority, Complexity, Comparable<Task> {
+    private String name;
+    private int priority;
+    private int complexity;
+
+    public Task(String name, int priority, int complexity) {
+        this.name = name;
+        this.priority = priority;
+        this.complexity = complexity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+
+    public void setComplexity(int complexity) {
+        this.complexity = complexity;
+    }
+
+    public int getComplexity() {
+        return complexity;
+    }
+
+    public int compareTo(Task other) {
+        if (this.priority != other.priority) {
+            return Integer.compare(other.priority, this.priority);
+        }
+        return Integer.compare(other.complexity, this.complexity);
+    }
+
+    public String toString() {
+        return String.format("%-28s | Priority: %d | Complexity: %d", name, priority, complexity);
+    }
+}
+
+/**
+ *
+ * @author mamon2027
+ */
+public class ClassRelationshipsandInterfaces {
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String[] args) {
+        List<Task> todoList = new ArrayList<>();
+
+        todoList.add(new Task("Clean out the Fridge", 2, 1));
+        todoList.add(new Task("Buy Groceries", 4, 3));
+        todoList.add(new Task("Computer Cable Management", 5, 5));
+        todoList.add(new Task("Put up christmas lights", 3, 4));
+        todoList.add(new Task("Mow the lawn", 3, 5));
+        todoList.add(new Task("Do the dishes", 1, 2));
+
+        Collections.sort(todoList);
+
+        System.out.println("Ranked To-Do Tasks (by Priority, then Complexity):");
+        System.out.println("------------------------------------------------------------");
+        int rank = 1;
+        for (Task task : todoList) {
+            System.out.printf("%d. %s%n", rank++, task);
+        }
+    }
+}
