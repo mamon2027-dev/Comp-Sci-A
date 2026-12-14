@@ -1,0 +1,296 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
+ */
+package methoddesignassignment;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ *
+ * @author mamon2027
+ */
+public class MethodDesignAssignment {
+
+    private static final Scanner scanner = new Scanner(System.in);
+    private static final List<Student> students = new ArrayList<>();
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String[] args) {
+        // TODO code application logic here
+        Student st1 = new Student("Bob", "Smith");
+        students.add(st1);
+
+        boolean running = true;
+        while (running) {
+            System.out.println("\n=== Student & Course Score Manager ===");
+            System.out.println("1. Add a student");
+            System.out.println("2. Set a test score for a course");
+            System.out.println("3. View a student's scores and average");
+            System.out.println("4. View all students");
+            System.out.println("5. Exit");
+            System.out.print("Choose an option: ");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1" -> addStudent();
+                case "2" -> updateCourseScore();
+                case "3" -> showStudentDetails();
+                case "4" -> showAllStudents();
+                case "5" -> running = false;
+                default -> System.out.println("Please choose a valid option (1-5).");
+            }
+        }
+    }
+
+    private static void addStudent() {
+        System.out.print("First name: ");
+        String first = scanner.nextLine().trim();
+
+        System.out.print("Last name: ");
+        String last = scanner.nextLine().trim();
+
+        System.out.print("Course 1 name (blank for Course 1): ");
+        String n1 = scanner.nextLine().trim();
+
+        System.out.print("Course 2 name (blank for Course 2): ");
+        String n2 = scanner.nextLine().trim();
+
+        System.out.print("Course 3 name (blank for Course 3): ");
+        String n3 = scanner.nextLine().trim();
+
+        Student student = new Student(
+                first,
+                last,
+                n1.isEmpty() ? "Course 1" : n1,
+                n2.isEmpty() ? "Course 2" : n2,
+                n3.isEmpty() ? "Course 3" : n3
+        );
+        students.add(student);
+        System.out.println("\nAdded student:\n" + student);
+    }
+
+    private static void updateCourseScore() {
+        Student student = selectStudent();
+        if (student == null) {
+            return;
+        }
+
+        for (int i = 0; i < Student.COURSE_COUNT; i++) {
+            Course c = student.getCourse(i);
+            System.out.printf("  [%d] %s -> current test score: %d%n", i, c.getCourseName(), student.getTestScore(i));
+        }
+
+        System.out.print("Enter course index (0, 1, or 2): ");
+        int idx = readInt();
+        if (idx < 0 || idx >= Student.COURSE_COUNT) {
+            System.out.println("Invalid course index.");
+            return;
+        }
+
+        System.out.print("Enter test score (0-100): ");
+        int score = readInt();
+        if (score < 0 || score > 100) {
+            System.out.println("Score must be between 0 and 100.");
+            return;
+        }
+
+        student.setTestScore(idx, score);
+        System.out.printf("Updated %s score to %d. New average: %.2f%n",
+                student.getCourse(idx).getCourseName(),
+                student.getTestScore(idx),
+                student.getAverage());
+    }
+
+    private static void showStudentDetails() {
+        Student student = selectStudent();
+        if (student != null) {
+            System.out.println("\n" + student);
+        }
+    }
+
+    private static void showAllStudents() {
+        if (students.isEmpty()) {
+            System.out.println("No students on file.");
+            return;
+        }
+        for (Student s : students) {
+            System.out.println("\n" + s);
+        }
+    }
+
+    private static Student selectStudent() {
+        if (students.isEmpty()) {
+            System.out.println("No students available.");
+            return null;
+        }
+        for (int i = 0; i < students.size(); i++) {
+            Student s = students.get(i);
+            System.out.printf("  %d. %s %s (Avg: %.2f)%n", i + 1, s.getFirstName(), s.getLastName(), s.getAverage());
+        }
+        System.out.print("Select student number: ");
+        int num = readInt();
+        if (num < 1 || num > students.size()) {
+            System.out.println("Invalid selection.");
+            return null;
+        }
+        return students.get(num - 1);
+    }
+
+    private static int readInt() {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+}
+
+class Student {
+
+    public static final int COURSE_COUNT = 3;
+
+    private String firstName;
+    private String lastName;
+    private final Course[] courses = new Course[COURSE_COUNT];
+
+    public Student() {
+        this.firstName = "";
+        this.lastName = "";
+        initDefaultCourses();
+    }
+
+    public Student(String first, String last) {
+        this.firstName = first != null ? first : "";
+        this.lastName = last != null ? last : "";
+        initDefaultCourses();
+    }
+
+    public Student(String first, String last, Course c1, Course c2, Course c3) {
+        this.firstName = first != null ? first : "";
+        this.lastName = last != null ? last : "";
+        this.courses[0] = (c1 != null) ? c1 : new Course("Course 1");
+        this.courses[1] = (c2 != null) ? c2 : new Course("Course 2");
+        this.courses[2] = (c3 != null) ? c3 : new Course("Course 3");
+    }
+
+    public Student(String first, String last, String name1, String name2, String name3) {
+        this.firstName = first != null ? first : "";
+        this.lastName = last != null ? last : "";
+        this.courses[0] = new Course(name1);
+        this.courses[1] = new Course(name2);
+        this.courses[2] = new Course(name3);
+    }
+
+    private void initDefaultCourses() {
+        for (int i = 0; i < COURSE_COUNT; i++) {
+            courses[i] = new Course("Course " + (i + 1));
+        }
+    }
+
+    private void validateIndex(int courseIndex) {
+        if (courseIndex < 0 || courseIndex >= COURSE_COUNT) {
+            throw new IndexOutOfBoundsException("Course index must be 0, 1, or 2.");
+        }
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public Course getCourse(int courseIndex) {
+        validateIndex(courseIndex);
+        return courses[courseIndex];
+    }
+
+    public void setTestScore(int courseIndex, int score) {
+        validateIndex(courseIndex);
+        courses[courseIndex].setTestScore(score);
+    }
+
+    public int getTestScore(int courseIndex) {
+        validateIndex(courseIndex);
+        return courses[courseIndex].getTestScore();
+    }
+
+    public double getAverage() {
+        int total = 0;
+        for (Course course : courses) {
+            total += course.getTestScore();
+        }
+        return (double) total / COURSE_COUNT;
+    }
+
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Student: ").append(firstName).append(" ").append(lastName).append("\n");
+        for (int i = 0; i < COURSE_COUNT; i++) {
+            sb.append("  ").append(courses[i].toString()).append("\n");
+        }
+        sb.append(String.format("  Average Score: %.2f", getAverage()));
+        return sb.toString();
+    }
+}
+
+class Course {
+
+    private String courseName;
+    private int score;
+
+    public Course() {
+        this.courseName = "Untitled Course";
+        this.score = 0;
+    }
+
+    public Course(String courseName) {
+        this.courseName = (courseName != null && !courseName.isBlank()) ? courseName : "Untitled Course";
+        this.score = 0;
+    }
+
+    public Course(String courseName, int score) {
+        this.courseName = (courseName != null && !courseName.isBlank()) ? courseName : "Untitled Course";
+        setTestScore(score);
+    }
+
+    public String getCourseName() {
+        return courseName;
+    }
+
+    public void setCourseName(String courseName) {
+        if (courseName != null && !courseName.isBlank()) {
+            this.courseName = courseName;
+        }
+    }
+
+    public int setScore(int inScore) {
+        setTestScore(inScore);
+        return this.score;
+    }
+
+    public int getScore() {
+        return this.score;
+    }
+
+    public void setTestScore(int inScore) {
+        if (inScore < 0 || inScore > 100) {
+            throw new IllegalArgumentException("Test score must be between 0 and 100.");
+        }
+        this.score = inScore;
+    }
+
+    public int getTestScore() {
+        return this.score;
+    }
+
+    public String toString() {
+        return courseName + " - Test Score: " + score;
+    }
+}
